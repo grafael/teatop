@@ -26,7 +26,15 @@ Rust with [crossterm](https://github.com/crossterm-rs/crossterm).
 
 ## Install
 
-Requires a recent Rust toolchain on Linux or macOS.
+On macOS, via Homebrew:
+
+```sh
+brew tap grafael/teatop https://github.com/grafael/teatop
+brew trust grafael/teatop   # Homebrew gates third-party taps
+brew install teatop
+```
+
+From source — requires a recent Rust toolchain on Linux or macOS:
 
 ```sh
 cargo build --release      # produces ./target/release/teatop
