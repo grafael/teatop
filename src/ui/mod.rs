@@ -677,7 +677,7 @@ impl App {
             rows.push("\n".repeat((filler - 1) as usize));
         }
         rows.push(self.view_help(w));
-        frame_screen(&rows)
+        frame_screen(&rows, w)
     }
 
     fn view_disk_screen(&mut self, w: usize, h: usize) -> String {
@@ -710,7 +710,7 @@ impl App {
             rows.push("\n".repeat((filler - 1) as usize));
         }
         rows.push(self.view_disk_help(w));
-        frame_screen(&rows)
+        frame_screen(&rows, w)
     }
 
     fn disk_info_line(&self) -> String {
@@ -871,7 +871,7 @@ impl App {
             rows.push("\n".repeat((filler - 1) as usize));
         }
         rows.push(self.view_net_help(w));
-        frame_screen(&rows)
+        frame_screen(&rows, w)
     }
 
     fn net_info_line(&self) -> String {
@@ -1291,8 +1291,10 @@ fn join_horizontal_top(left: &str, gap: usize, right: &str) -> String {
     out.join("\n")
 }
 
-/// frame_screen joins full-screen rows and applies the padX/padY margin.
-fn frame_screen(rows: &[String]) -> String {
+/// frame_screen joins full-screen rows and applies the padX/padY margin,
+/// truncating each line to the content width so an over-long row (the help
+/// chip bar, mainly) never wraps and scrolls the frame in a narrow pane.
+fn frame_screen(rows: &[String], w: usize) -> String {
     let content = rows.join("\n");
     let mut out = String::new();
     for _ in 0..PAD_Y {
@@ -1301,7 +1303,7 @@ fn frame_screen(rows: &[String]) -> String {
     let pad = spaces(PAD_X);
     for line in content.split('\n') {
         out.push_str(&pad);
-        out.push_str(line);
+        out.push_str(&truncate_width(line, w));
         out.push('\n');
     }
     out
@@ -1332,5 +1334,26 @@ fn key_string(ev: &KeyEvent) -> String {
         KeyCode::Tab => "tab".into(),
         KeyCode::F(n) => format!("f{}", n),
         _ => String::new(),
+    }
+}
+
+#[cfg(test)]
+mod frame_tests {
+    use super::*;
+
+    #[test]
+    fn frame_screen_never_exceeds_terminal_width() {
+        // An over-long row (the help chip bar in a narrow pane) must be cut,
+        // not wrapped: wrapping scrolls the alternate screen and shifts the
+        // whole frame up.
+        let rows = vec![
+            format!("{}", "x".repeat(200)),
+            help_key("q") + &help_label(" quit ") + &help_key("c") + &help_label(" cores "),
+            "short".into(),
+        ];
+        let w = 40;
+        for line in frame_screen(&rows, w).split('\n') {
+            assert!(style::width(line) <= w + PAD_X, "line too wide: {:?}", line);
+        }
     }
 }
