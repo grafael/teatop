@@ -19,7 +19,7 @@ use crossterm::{cursor, execute, queue, style::Print, terminal};
 use metrics::{cpu::Cpu, disk::Disk, gpu::Gpu, memory::Memory, network::Network, process::Processes, system::System};
 use ui::App;
 
-pub const VERSION: &str = "3.0.0";
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 struct Args {
     delay: i64,
