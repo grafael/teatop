@@ -1,8 +1,8 @@
 class Teatop < Formula
   desc "CPU, memory and GPU monitor for the terminal"
   homepage "https://github.com/grafael/teatop"
-  url "https://github.com/grafael/teatop/archive/refs/tags/v3.0.0.tar.gz"
-  sha256 "54bf52304738af11e394b6471da7c0622d36d41e4d73117b737c009bfd4d1987"
+  url "https://github.com/grafael/teatop/archive/refs/tags/v3.0.1.tar.gz"
+  sha256 "4941aa7bb789482e9286619c54ba631f069e11d9d6309b0e4831431f35cc9ba9"
   head "https://github.com/grafael/teatop.git", branch: "main"
 
   depends_on "rust" => :build
