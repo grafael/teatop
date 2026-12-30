@@ -169,11 +169,11 @@ fn run_tui(app: &mut App) -> Result<(), String> {
 }
 
 fn event_loop(app: &mut App, stdout: &mut io::Stdout) -> Result<(), String> {
-    let (w, h) = terminal::size().map_err(|e| e.to_string())?;
-    app.set_size(w as usize, h as usize);
-
     let mut next_tick = Instant::now() + Duration::from_millis(app.interval_ms() as u64);
     loop {
+        // crossterm drops Event::Resize when input arrives in the same poll, so ask each frame.
+        let (w, h) = terminal::size().map_err(|e| e.to_string())?;
+        app.set_size(w as usize, h as usize);
         let frame = app.view();
         draw(stdout, &frame).map_err(|e| e.to_string())?;
         if app.should_quit {
@@ -185,7 +185,6 @@ fn event_loop(app: &mut App, stdout: &mut io::Stdout) -> Result<(), String> {
             match event::read().map_err(|e| e.to_string())? {
                 Event::Key(k) if k.kind != KeyEventKind::Release => app.handle_key(k),
                 Event::Mouse(m) => handle_mouse(app, m),
-                Event::Resize(w, h) => app.set_size(w as usize, h as usize),
                 _ => {}
             }
         } else {
